@@ -1,4 +1,4 @@
-@echo off
+wmic@echo off
 
 :: Set Window Title
 title GetRegged's Performance Batch
@@ -1175,14 +1175,8 @@ reg add "HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorE
 reg add "HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity" /v "Locked" /t REG_DWORD /d 0 /f >nul 2>&1
 
 :: Disable P-States
-for /f %%i in ('wmic path Win32_VideoController get PNPDeviceID^| findstr /L "PCI\VEN_"') do (
- for /f "tokens=3" %%a in ('reg query "HKLM\SYSTEM\CurrentControlSet\Enum\%%i" /v "Driver"') do (
-  for /f %%i in ('echo %%a ^| findstr "{"') do (
-   reg add "HKLM\SYSTEM\CurrentControlSet\Control\Class\%%i" /v "DisableDynamicPstate" /t REG_DWORD /d "1" /f >nul 2>&1
-        )
-    )
-)        
-
+powershell -NoProfile -ExecutionPolicy Bypass -Command "& { $gpus = Get-CimInstance -ClassName Win32_VideoController | Where-Object { $_.PNPDeviceID -like 'PCI\VEN_*' }; foreach ($gpu in $gpus) { $enumPath = 'HKLM:\SYSTEM\CurrentControlSet\Enum\' + $gpu.PNPDeviceID; $driver = (Get-ItemProperty -LiteralPath $enumPath -Name Driver -ErrorAction SilentlyContinue).Driver; if ($driver) { $classPath = 'HKLM:\SYSTEM\CurrentControlSet\Control\Class\' + $driver; if (Test-Path -LiteralPath $classPath) { New-ItemProperty -LiteralPath $classPath -Name DisableDynamicPstate -PropertyType DWord -Value 1 -Force | Out-Null; Write-Host ('Updated: ' + $gpu.Name) } } } }" >nul 2>&1
+       
 :: Delete Microcode
 takeown /f "C:\Windows\System32\mcupdate_AuthenticAMD.dll" /r /d y >nul 2>&1
 takeown /f "C:\Windows\System32\mcupdate_GenuineIntel.dll" /r /d y >nul 2>&1
