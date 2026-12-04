@@ -1,4 +1,4 @@
-wmic@echo off
+@echo off
 
 :: Set Window Title
 title GetRegged's Performance Batch
