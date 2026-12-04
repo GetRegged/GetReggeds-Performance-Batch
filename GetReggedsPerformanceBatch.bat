@@ -42,8 +42,7 @@ for /f "tokens=2*" %%a in ('reg.exe query "HKLM\SOFTWARE\Microsoft\Windows NT\Cu
 for /f "tokens=2*" %%a in ('reg.exe query "HKCU\Volatile Environment" /v USERNAME') do set "userID=%%b"
 for /f "tokens=2*" %%a in ('reg.exe query "HKLM\SYSTEM\CurrentControlSet\Control\ComputerName\ComputerName" /v ComputerName') do set "computerID=%%b"
 for /f "tokens=5*" %%a in ('powercfg -list ^| findstr \*') do set powerplanID=%%a
-for /f "tokens=2 delims=()" %%a in ('wmic timezone get caption /value') do set tzone1=%%a
-for /f "tokens=3 delims=()" %%a in ('wmic timezone get caption /value') do set tzone2=%%a
+for /f "tokens=1,2 delims=|" %%a in ('powershell -NoProfile -Command "$tz=[System.TimeZoneInfo]::Local; $tz.Id + '|' + $tz.DisplayName"') do set "tzone1=%%a"& set "tzone2=%%b"
 
 ::════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 :: ███╗   ███╗ █████╗ ██╗███╗   ██╗    ███╗   ███╗███████╗███╗   ██╗██╗   ██╗
