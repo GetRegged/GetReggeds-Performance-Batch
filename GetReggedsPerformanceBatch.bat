@@ -98,7 +98,7 @@ if not '%choice%'=='' set choice=%choice:~0,1%
 if '%choice%'=='0' goto Exit
 if '%choice%'=='1' goto WindowsEnergizer
 if '%choice%'=='2' goto WindowsOptimizer
-if '%choice%'=='3' goto 
+if '%choice%'=='3' goto WindowsUpdates
 if '%choice%'=='4' goto WindowsThemer
 if '%choice%'=='5' goto WindowsCleaner
 if '%choice%'=='6' goto ProgramDownloader
